@@ -1,0 +1,42 @@
+[
+  {
+    "question": "What is retrieval-augmented generation (RAG)?",
+    "ground_truth": "RAG is a technique that combines information retrieval with text generation, where a model first retrieves relevant documents from a knowledge base and then generates an answer grounded in those documents.",
+    "relevant_contexts": [
+      "Retrieval-Augmented Generation (RAG) is a framework that enhances large language models by retrieving relevant documents from an external knowledge base before generating responses.",
+      "RAG systems combine a retriever component that searches a document store with a generator component that produces answers based on the retrieved context."
+    ]
+  },
+  {
+    "question": "What are the main components of a RAG pipeline?",
+    "ground_truth": "The main components are: a document store/knowledge base, an embedding model for document indexing, a retriever for finding relevant documents, and a generator (LLM) for producing answers based on retrieved context.",
+    "relevant_contexts": [
+      "A typical RAG pipeline consists of four key components: a document store containing the knowledge base, an embedding model that converts documents into vector representations, a retriever that finds the most relevant documents for a given query, and a language model that generates answers using the retrieved context.",
+      "The retriever uses semantic similarity to find relevant documents, while the generator synthesizes information from these documents to produce coherent answers."
+    ]
+  },
+  {
+    "question": "How does vector similarity search work in RAG?",
+    "ground_truth": "Vector similarity search works by converting both queries and documents into dense vector embeddings, then finding the documents whose vectors are closest to the query vector using distance metrics like cosine similarity or dot product.",
+    "relevant_contexts": [
+      "Vector similarity search converts text into high-dimensional vector embeddings using models like sentence transformers. Documents and queries are mapped to the same vector space, enabling similarity computation.",
+      "Common distance metrics for vector search include cosine similarity, Euclidean distance, and dot product. The nearest vectors to the query vector are retrieved as the most relevant documents."
+    ]
+  },
+  {
+    "question": "What is the purpose of chunking in RAG systems?",
+    "ground_truth": "Chunking splits large documents into smaller, manageable pieces so that the retriever can find and return the most relevant portions of text rather than entire documents, improving both retrieval accuracy and context quality for the generator.",
+    "relevant_contexts": [
+      "Document chunking is a preprocessing step in RAG that splits large documents into smaller segments. This allows the retriever to identify and return the most relevant portions of text for a given query.",
+      "Effective chunking strategies consider factors like chunk size, overlap between chunks, and semantic boundaries to maintain context while keeping chunks focused enough for accurate retrieval."
+    ]
+  },
+  {
+    "question": "What metrics are used to evaluate RAG systems?",
+    "ground_truth": "Key metrics include faithfulness (factual consistency with context), answer relevancy (relevance to the question), context recall (coverage of ground truth in retrieved contexts), context precision (relevance of retrieved contexts), and hallucination rate.",
+    "relevant_contexts": [
+      "RAG evaluation metrics include faithfulness, which measures how factually consistent the generated answer is with the retrieved context; answer relevancy, which measures how relevant the answer is to the question asked.",
+      "Context recall measures how much of the ground truth answer can be attributed to the retrieved context, while context precision measures what proportion of the retrieved context is actually relevant to answering the question."
+    ]
+  }
+]

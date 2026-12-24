@@ -1,0 +1,39 @@
+{
+  "summary": "Comprehensive testing of RAG Eval dashboard backend (12 endpoints) and frontend (5 pages, navigation, forms, charts). Backend pytest: 12/12 PASS after one fix. Frontend Playwright: all flows PASS — Dashboard with metric cards/charts/tables, Eval Runs list, Eval Run Detail with per-question accordion, Datasets upload, Threshold Config sliders + save toast, sidebar navigation across all 4 pages.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/config", "issue": "Originally returned 500 on first call when config collection was empty: motor's insert_one(default) mutates dict in-place adding ObjectId _id, which then failed JSON serialization. FIXED by passing dict(default) to insert_one and stripping _id from returned doc."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "POST /api/eval-runs inserts {**run_doc, '_id': None} then runs an extra update_one $unset to remove _id — clunky. Recommend not passing _id at all, just insert run_doc directly, and use {'_id': 0} projection on reads (already done elsewhere).",
+    "GET /api/config: in-place dict mutation bug pattern (now patched). Apply the same defensive pattern across any future endpoints that insert and return the same doc.",
+    "frontend Dashboard.useEffect calls POST /api/seed on every mount — fine since seed is idempotent, but consider gating behind an explicit user action or a 'first-load' check to avoid unnecessary API calls.",
+    "EvalRunDetail polls every 5s indefinitely even after status='completed' — wasted requests; should stop polling when status is completed/failed.",
+    "Backend run_evaluation_task does sys.path.insert(0, str(ROOT_DIR.parent)) inside the task — should be done once at module load.",
+    "Threshold values inverted-logic for hallucination_rate is hardcoded in two places (Dashboard MetricCard does not handle inverted, only EvalRunDetail does). Dashboard does not show hallucination_rate card at all — gap vs PRD list."
+  ],
+  "updated_files": [
+    "/app/backend/server.py (fixed GET /api/config Mongo _id serialization issue)",
+    "/app/backend/tests/__init__.py (new)",
+    "/app/backend/tests/test_api.py (new pytest suite: 12 tests covering all required endpoints)"
+  ],
+  "success_rate": {"backend": "100% (12/12 pytest)", "frontend": "100% (all UI flows verified)"},
+  "test_credentials": "N/A — open API, no auth",
+  "seed_data_creation": "Used existing POST /api/seed (idempotent). Tests also create+delete TEST_-prefixed datasets. One TEST_UI_dataset_v2 may remain from frontend upload test (cosmetic, deletable via UI).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All 12 backend endpoints (root, stats, eval-runs CRUD, datasets CRUD, config GET/PUT, seed) tested and passing. Frontend pages Dashboard, EvalRunsList, EvalRunDetail (with accordion expansion), DatasetsPage (upload form), ConfigPage (sliders + save toast), and sidebar nav all verified. Note hallucination_rate metric is NOT shown as a separate card on Dashboard (only inside detail view). MongoDB _id-leak fix applied in /api/config GET path.",
+  "rca of the issue": "GET /api/config returned HTTP 500 on a fresh DB. Root cause: motor's insert_one mutates the input dict in-place, appending an ObjectId-typed `_id` field. The handler returned that mutated dict to FastAPI which failed to JSON-serialize ObjectId. Mitigation: pass a copy (dict(default)) to insert_one and explicitly exclude `_id` from the returned dict in both branches. Verified by clearing the config collection and re-running TestConfig — both tests pass."
+}

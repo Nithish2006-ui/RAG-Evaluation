@@ -1,0 +1,117 @@
+{
+  "theme": "LIGHT",
+  "archetype": "4 (Swiss & High-Contrast)",
+  "design_philosophy": "Functional beauty, truth, and clarity above all else. Inspired by Swiss Brutalism and high-end developer tools. Every element serves a distinct purpose, relying on 1px crisp borders, zero ornamental shadows, strict geometric grids (The 'Control Room'), and aggressive typographic contrast between technical mono-fonts for data and sharp geometric sans for hierarchy.",
+  "typography": {
+    "font_family": {
+      "heading": "IBM Plex Sans, sans-serif",
+      "body": "IBM Plex Sans, sans-serif",
+      "mono": "IBM Plex Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-4xl font-black tracking-tighter",
+      "h2": "text-2xl font-bold tracking-tight",
+      "h3": "text-lg font-semibold tracking-tight",
+      "h4": "text-sm font-semibold tracking-wide uppercase",
+      "body": "text-sm leading-relaxed",
+      "data_metric": "text-4xl sm:text-5xl font-mono font-light tracking-tighter",
+      "small_label": "text-xs font-mono uppercase tracking-[0.2em]"
+    },
+    "installation": "Ensure IBM Plex Sans and IBM Plex Mono are imported from Google Fonts."
+  },
+  "color_palette": {
+    "background": {
+      "app": "bg-[#F7F7F9]",
+      "surface": "bg-white",
+      "surface_alt": "bg-[#F0F0F4]"
+    },
+    "text": {
+      "primary": "text-[#0A0A0B]",
+      "secondary": "text-[#52525B]",
+      "muted": "text-[#A1A1AA]"
+    },
+    "borders": {
+      "default": "border-[#E4E4E7]",
+      "focus": "border-[#002FA7]"
+    },
+    "brand": {
+      "primary": "bg-[#002FA7] text-white hover:bg-[#002482]",
+      "primary_text": "text-[#002FA7]"
+    },
+    "status": {
+      "pass": "text-[#00875A] bg-[#E3FCEF]",
+      "fail": "text-[#DE350B] bg-[#FFEBE6]",
+      "warning": "text-[#FF991F] bg-[#FFFAE6]",
+      "pass_chart": "#00875A",
+      "fail_chart": "#DE350B"
+    }
+  },
+  "spacing_and_layout": {
+    "grid_system": "MODE B: The 'Control Room'. Base grid is grid-cols-1 md:grid-cols-4 lg:grid-cols-12 with tight gaps (gap-4 or gap-6).",
+    "widget_spans": {
+      "summary_metric": "col-span-1 md:col-span-3",
+      "main_chart": "col-span-1 md:col-span-8 row-span-2",
+      "side_list": "col-span-1 md:col-span-4 row-span-2",
+      "full_table": "col-span-full"
+    },
+    "padding": "Generous internal padding (p-6) for large widgets, strict dense padding (p-4) for metric cards.",
+    "alignment": "F-pattern layout. Top left holds critical high-level metrics. Left-align numerical tabular data where possible, but use tabular-nums. Strict adherence to left alignment for typography."
+  },
+  "components_customization": {
+    "general": "No rounded corners larger than rounded-sm (2px to 4px). No soft drop shadows. Use 1px solid borders to define edges (Grid Borders pattern).",
+    "cards": "Remove default shadows. Use `bg-white border border-[#E4E4E7] rounded-sm`. For hover states, use `-translate-y-[1px] shadow-[4px_4px_0px_#E4E4E7] transition-all` to give a brutalist lift.",
+    "buttons": "Square or rounded-sm. High contrast. Primary: Solid International Klein Blue. Secondary: White background, 1px black border. Always explicitly set hover text color.",
+    "tables": "Dense. `text-sm`. Use mono font for data cells. 1px bottom border on rows. No alternating background colors, keep it pure white.",
+    "charts": "Recharts. Remove grid background lines or make them extremely faint (`stroke-opacity-10`). Use thin, sharp lines for line charts and flat, non-gradient colors for bars. Radar chart for multi-metric (faithfulness, relevancy, recall, precision).",
+    "dialogs": "Neo-brutalist. Sharp corners. Backdrop blur is minimal; rely on a semi-opaque black overlay (`bg-black/60`)."
+  },
+  "motion_and_interactions": {
+    "philosophy": "Minimalist, mechanical, and instantaneous. Animations should feel like precision engineering.",
+    "hover": "Explicit color shifts (e.g., hover:bg-[#F0F0F4] hover:text-[#0A0A0B]). Elements must not vanish.",
+    "focus": "focus-visible:ring-2 focus-visible:ring-[#002FA7] focus-visible:ring-offset-1 focus-visible:outline-none",
+    "transitions": "Use `transition-colors duration-150 ease-in-out` for interactive elements."
+  },
+  "icons": {
+    "library": "phosphor-icons",
+    "installation_command": "yarn add @phosphor-icons/react",
+    "usage": "Use 'regular' weight for UI, 'bold' for active states. Keep them crisp. Do not use icons purely for decoration."
+  },
+  "image_urls": {
+    "logo": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/45333771-5527-4a0c-a151-bee96a7a79d6/images/d897b2302e35a6d2f46081a18da261556f094427dee76d2adb7c16ae7cbafcbd.png",
+      "category": "app_logo",
+      "description": "Minimalist, Swiss-style geometric logo for 'RAG Eval'. Use in the top-left navigation or sidebar header. Ensure width/height are constrained (e.g., w-8 h-8)."
+    }
+  },
+  "data_testid_guidelines": {
+    "rules": "All interactive and key informational elements MUST include a data-testid attribute.",
+    "format": "kebab-case, role-based. Examples: 'run-eval-button', 'metric-faithfulness-score', 'eval-history-table', 'dataset-upload-input', 'threshold-config-slider'."
+  },
+  "pages": {
+    "dashboard_view": {
+      "layout": "Sidebar navigation + Main content area. Main area uses the 'Control Room' grid.",
+      "hero_metrics": "Top row: 4 cards showing average Faithfulness, Answer Relevancy, Context Precision, Context Recall. Use mono font for numbers.",
+      "charts": "Middle row: Left (Span 8) Bar/Line chart showing historical pass/fail rates over time. Right (Span 4) Radar chart for the latest run's overall metrics.",
+      "tables": "Bottom row: Data table listing past Eval Runs with status pills (Pass/Fail) and timestamp."
+    },
+    "detail_view": {
+      "layout": "Header with Run ID and overall Pass/Fail status. Below: Two columns (Span 4, Span 8).",
+      "summary_column": "Left col: Score breakdown, Threshold settings used, Mode (Function Call / HTTP).",
+      "questions_column": "Right col: Accordion or dense list of per-question breakdowns. Each item shows the question, generated answer, and badges for which metrics passed or failed (e.g., Hallucination: True [Red Badge])."
+    },
+    "run_eval_form": {
+      "layout": "Can be a standalone page or a large Dialog/Modal.",
+      "fields": "Mode Selector (Segmented Control or Select), Target URL/Module Input, Dataset Dropdown (or upload zone), Threshold Config Panel (Sliders for 0.0 to 1.0 limits).",
+      "progress": "Real-time progress indicator mapping to steps (Fetching -> Generating -> Evaluating -> Grading)."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly adhere to the color palette, using the Hex codes directly in Tailwind classes (e.g., bg-[#002FA7]) or by configuring tailwind.config.js.",
+    "Do NOT use generic Shadcn styling. Override Shadcn components to use square corners (rounded-none or rounded-sm) and remove drop-shadows.",
+    "Ensure the fonts IBM Plex Sans and IBM Plex Mono are loaded in the head or via CSS imports.",
+    "Do not use generic dummy text. Populate tables with realistic RAG evaluation terminology (e.g., 'Document #124', 'Retrieval Query', 'Generative Output').",
+    "Use Phosphor icons. Ensure navigation has logical, role-based data-testid attributes.",
+    "Make sure all metrics use the 'data_metric' font scale (IBM Plex Mono) for that true developer-tool aesthetic.",
+    "CRITICAL: Do not use HTML <select> or <input type='date'>. Use Shadcn equivalents."
+  ]
+}

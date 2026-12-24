@@ -1,0 +1,38 @@
+{
+  "summary": "Iteration 2 — tested newly added Demo RAG pipeline (backend + frontend). Backend pytest: 17/17 PASS (12 carried over + 5 new for /api/demo/status, /api/demo/query, /api/demo/seed-dataset). Frontend Playwright: Demo RAG page loads with status card, query input, eval setup section, CLI equivalent; demo query returns answer + 3 contexts; Run Demo Evaluation triggers a new eval run and redirects to /runs/<id>. Sidebar Demo RAG link works. All previously tested pages (Dashboard, Eval Runs, Datasets, Config) still load.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/demo/status", "issue": "Reports mode='LLM (GPT-4o + ChromaDB)' purely based on bool(OPENAI_API_KEY), not on actual chain build result. With the configured-but-401 key, the live query falls back to keyword search yet status still claims LLM. Should reflect _use_fallback / actual chain state to avoid UI inconsistency."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Make /api/demo/status reflect the actual fallback state: import demo_rag.chain._use_fallback (or do a test build) so 'mode' reports 'Keyword Search (fallback)' when the OpenAI key is invalid. Currently it shows 'LLM (GPT-4o + ChromaDB)' even though queries are served by keyword fallback."
+  ],
+  "critical_code_review_comments": [
+    "demo_rag/chain.py — _use_fallback is set only after _build_chain() runs; get_chain() guards 'is None and not _use_fallback'. On the very first call the key check happens; if OpenAI 401s during embeddings build, fallback flips on. /api/demo/status doesn't trigger get_chain() so it never learns the truth. Either eagerly build at startup, or have status do a lightweight probe.",
+    "server.py demo_query catches all Exceptions and returns 500. Since chain.query() falls back to keyword search internally, this should rarely trigger — fine.",
+    "Frontend DemoPage runDemoEval depends on demoDatasetId; the seed-demo-dataset-button is conditionally rendered (!demoDatasetId), which is correct UX but means automated tests must seed first via API before exercising the UI seed button.",
+    "sys.path.insert(0, ROOT_DIR.parent) inside both run_evaluation_task and demo_query — should be done once at module load (already noted in iteration_1).",
+    "POST /api/demo/seed-dataset and POST /api/seed both pass mutable dicts to insert_one; fixed for /api/seed via dict(default) wrap but /api/demo/seed-dataset also wraps in dict() so safe. Good."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_api.py (added TestDemoRAG class with 5 tests for /api/demo/status, /api/demo/query x2, /api/demo/seed-dataset idempotency, dataset-listing visibility)"
+  ],
+  "success_rate": {"backend": "100% (17/17 pytest)", "frontend": "100% (Demo RAG page + all 5 routes verified)"},
+  "test_credentials": "N/A — open API, no auth",
+  "seed_data_creation": "Demo dataset 'Demo RAG Pipeline (8 docs)' is now in MongoDB (seeded via /api/demo/seed-dataset). Existing sample dataset + 2 demo eval runs from iteration_1 still present. Frontend Run Demo Evaluation created an additional running eval-run (id 0cb0313a-...) — will complete asynchronously.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All 17 backend endpoints (root, stats, eval-runs CRUD, datasets CRUD, config GET/PUT, seed, demo/status, demo/query, demo/seed-dataset) tested and passing. Frontend Demo RAG page (/demo) verified end-to-end: pipeline status card, query→answer+3 contexts (keyword fallback path), Run Demo Evaluation→creates eval run + redirects to /runs/<id>. Sidebar Demo RAG link present. Note: status endpoint claims LLM mode even though keyword fallback is active because OPENAI_API_KEY is set but invalid (401). Documents.py has 8 docs, DATASET has 8 items. Seed button is conditionally rendered only when demoDatasetId is null — currently hidden because dataset already seeded.",
+  "rca of the issue": "N/A — no blocking bugs in this iteration. Single minor code-review note: /api/demo/status reports mode based purely on env var presence, not on whether the chain actually built; if OpenAI returns 401 the runtime falls back to keyword search but status UI still shows 'LLM (GPT-4o + ChromaDB)'. Suggested fix: lazy-probe the chain (or expose demo_rag.chain._use_fallback after first query) before responding."
+}
